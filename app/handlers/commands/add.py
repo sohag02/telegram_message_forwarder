@@ -3,7 +3,7 @@ from telethon import events
 from app.client import client
 from app.services.mapping import MappingService
 from app.logger import logger
-from app.handlers.commands import is_authorized, send_response
+from app.handlers.commands import format_entity_name, is_authorized, send_response
 
 
 @client.on(events.NewMessage(pattern=r"^.add\s+(.+?)\s+(.+)$"))
@@ -35,7 +35,7 @@ async def add_mapping(event: events.NewMessage.Event):
 
     await send_response(
         event,
-        f"✅ Mapping added\n"
-        f"Source: {source.title}\n"
-        f"Destination: {destination.title}"
+        f"✅ **Mapping added**\n"
+        f"• **Source:** {format_entity_name(source)} [`{source_input}`]\n"
+        f"• **Destination:** {format_entity_name(destination)} [`{destination_input}`]"
     )

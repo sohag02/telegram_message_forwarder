@@ -56,11 +56,15 @@ async def list_mappings(event: events.NewMessage.Event):
                     entity_cache[chat_id] = name
 
             except Exception:
-                entity_cache[chat_id] = str(chat_id)
+                entity_cache[chat_id] = "Unknown Chat"
 
         return entity_cache[chat_id]
 
-    lines = ["**Configured Mappings**\n"]
+    max_length = 4000
+    header = "**🔗 Configured Mappings**"
+    chunks: list[str] = []
+    current_parts: list[str] = [header]
+    current_length = len(header)
 
     for i, mapping in enumerate(mappings, 1):
         source = await get_name(mapping.source_chat_id)
@@ -68,8 +72,24 @@ async def list_mappings(event: events.NewMessage.Event):
 
         status = "🟢" if mapping.enabled else "🔴"
 
-        lines.append(
-            f"{i}. {status} {source} → {destination}"
+        entry = (
+            f"**{i}.** {status}\n"
+            f"• **From:** {source} [`{mapping.source_chat_id}`]\n"
+            f"• **To:** {destination} [`{mapping.destination_chat_id}`]"
         )
 
-    await status_msg.edit("\n".join(lines))
+        # Account for the "\n\n" separator between blocks
+        if current_parts and current_length + 2 + len(entry) > max_length:
+            chunks.append("\n\n".join(current_parts))
+            current_parts = [entry]
+            current_length = len(entry)
+        else:
+            current_parts.append(entry)
+            current_length += 2 + len(entry)
+
+    if current_parts:
+        chunks.append("\n\n".join(current_parts))
+
+    await status_msg.edit(chunks[0])
+    for chunk in chunks[1:]:
+        await event.respond(chunk)

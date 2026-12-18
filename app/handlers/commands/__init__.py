@@ -27,3 +27,12 @@ async def send_response(event: events.NewMessage.Event, message: str, **kwargs):
         return await event.edit(message, **kwargs)
     else:
         return await event.reply(message, **kwargs)
+
+
+def format_entity_name(entity) -> str:
+    """Return a display name for a Telethon entity."""
+    if getattr(entity, "title", None):
+        return entity.title
+    if getattr(entity, "username", None):
+        return f"@{entity.username}"
+    return "Unknown Chat"
